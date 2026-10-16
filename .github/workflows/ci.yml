@@ -37,3 +37,6 @@ jobs:
 
       - name: Run tests
         run: cargo test --all-targets --all-features
+
+      - name: Run documentation tests
+        run: cargo test --doc --all-features

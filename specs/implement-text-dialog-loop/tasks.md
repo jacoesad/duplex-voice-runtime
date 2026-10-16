@@ -34,16 +34,16 @@
 
 ## 4. 确定性回归与证据敏感性 `[REQ-001, REQ-002, REQ-004, REQ-005, REQ-006, REQ-007, REQ-009, REQ-012, REQ-013, REQ-014, REQ-015]`
 
-- [ ] 以公共 API 集成测试覆盖确认前历史、幂等确认、替换与回收、显式关闭、确定性 fake、迟到结算、错误/panic、独立及全部 handle 关闭、容量和有序历史。
-- [ ] 修正旧 `undispatched_completed_output_is_invalidated_by_new_input` 集成证据无法确定“已完成但未派发”的问题；以同名 Session 内联 unit test 直接控制并检查 ready 槽失效。
-- [ ] 增加 6 项 Delivery 内联 unit test，手动控制入队前、入队后发送前、发送后取消，以及 typed error、reply 关闭和请求通道关闭恢复。
-- [ ] 核对上述 6 项回归在旧接收实现上 2 通过、4 失败，保留 receiver 后 6 通过。
-- [ ] 增加 `canceled_delivery_retries_preserve_candidates_and_release_capacity`，观察回复 wake 后取消、跨新输入恢复、32 项容量、释放容量和逐项幂等结算。
-- [ ] 增加 `dialog_completions_require_every_current_identity_field`，独立注入五维不匹配、无当前请求及匹配的成功/错误完成事件，同时覆盖 ready/waiter 分支。
-- [ ] 增加 `shutdown_reply_waits_for_pending_model_task_drain`，在未调度 drain 的受控点直接检查 shutdown 回复仍为空，释放后核对回复和摘要。
-- [ ] 在公共关闭测试中于 `shutdown` 返回后、`task.wait` 前检查 pending future 释放信号。
-- [ ] 在隔离临时副本删除完整身份 guard，身份单测断言失败，退出码 101。
-- [ ] 在隔离临时副本将 shutdown 回复移到 abort/drain 前，关闭顺序单测断言失败，退出码 101。
+- [x] 以公共 API 集成测试覆盖确认前历史、幂等确认、替换与回收、显式关闭、确定性 fake、迟到结算、错误/panic、独立及全部 handle 关闭、容量和有序历史。
+- [x] 修正旧 `undispatched_completed_output_is_invalidated_by_new_input` 集成证据无法确定“已完成但未派发”的问题；以同名 Session 内联 unit test 直接控制并检查 ready 槽失效。
+- [x] 增加 6 项 Delivery 内联 unit test，手动控制入队前、入队后发送前、发送后取消，以及 typed error、reply 关闭和请求通道关闭恢复。
+- [x] 核对上述 6 项回归在旧接收实现上 2 通过、4 失败，保留 receiver 后 6 通过。
+- [x] 增加 `canceled_delivery_retries_preserve_candidates_and_release_capacity`，观察回复 wake 后取消、跨新输入恢复、32 项容量、释放容量和逐项幂等结算。
+- [x] 增加 `dialog_completions_require_every_current_identity_field`，独立注入五维不匹配、无当前请求及匹配的成功/错误完成事件，同时覆盖 ready/waiter 分支。
+- [x] 增加 `shutdown_reply_waits_for_pending_model_task_drain`，在未调度 drain 的受控点直接检查 shutdown 回复仍为空，释放后核对回复和摘要。
+- [x] 在公共关闭测试中于 `shutdown` 返回后、`task.wait` 前检查 pending future 释放信号。
+- [x] 在隔离临时副本删除完整身份 guard，身份单测断言失败，退出码 101。
+- [x] 在隔离临时副本将 shutdown 回复移到 abort/drain 前，关闭顺序单测断言失败，退出码 101。
 
 ## 5. 入口、API 文档与指南边界 `[REQ-002, REQ-008, REQ-009, REQ-010, REQ-011, REQ-015]`
 
@@ -53,7 +53,7 @@
 - [ ] README 记录 Phase 0-1 当前能力、运行入口，以及 Provider、音频、工具、RAG、持久化、电话和生产部署的范围限制。
 - [x] 核对 `docs/spec.md` 的稳定所有权、generation、交付与关闭契约。
 - [x] 核对开发、测试和 Provider 指南只承担可复用原则，具体 API、内部设计、数值、测试名称/数量与结果归本 change 和代码示例所有。
-- [ ] 在 CI 中显式执行格式、严格 Clippy、all-targets 测试及独立 doctest。
+- [x] 在 CI 中显式执行格式、严格 Clippy、all-targets 测试及独立 doctest。
 
 ## 6. 最终验收 `[REQ-003, REQ-004, REQ-006, REQ-007, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015]`
 
