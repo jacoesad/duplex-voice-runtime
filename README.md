@@ -6,7 +6,9 @@ The project starts with a typed session and dialog core, then adds a minimal
 tool/retrieval loop, streaming media, barge-in, telephony, and production
 infrastructure.
 
-See [docs/spec.md](docs/spec.md) for the architecture and staged delivery plan.
+Start with the [documentation index](docs/README.md). See the
+[specification](docs/spec.md) directly for architecture, invariants, and the
+staged delivery plan.
 
 ## Status
 
@@ -22,6 +24,9 @@ their implementation phase starts.
 - Reject stale model and audio output with generation identities.
 - Apply bounded queues and explicit backpressure throughout the pipeline.
 - Support native runtimes and remote providers behind narrow Rust adapters.
+- Inject effectful providers and policies explicitly at construction time.
+- Keep domain identities and actor-owned state concrete rather than hiding them
+  behind dependency-injection interfaces.
 
 ## Planned architecture
 
@@ -54,16 +59,10 @@ The implementation proceeds through independently testable milestones:
 
 ## Development
 
-Install the stable Rust toolchain, then run:
-
-```bash
-cargo fmt --check
-cargo test
-cargo clippy --all-targets --all-features -- -D warnings
-```
-
-Development happens on short-lived branches and is merged through pull
-requests. See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow.
+See the [development guide](docs/development.md) for the implementation loop,
+composition rules, workflow, and commands. Test placement and deterministic
+actor techniques are documented in the [testing guide](docs/testing.md).
+Contribution policy is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Security
 

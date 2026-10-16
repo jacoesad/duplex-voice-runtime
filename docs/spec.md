@@ -6,6 +6,12 @@
 - Primary language: Rust
 - License: MIT OR Apache-2.0
 
+This document describes the target architecture, domain invariants, and phased
+delivery goals. Domain names and interface sketches express design intent;
+exact APIs, internal data structures, and numerical defaults belong to the
+implementing change. See the [project README](../README.md#status) for current
+capabilities and `specs/<change-id>/` for change-specific design and evidence.
+
 ## 1. Purpose
 
 This project incrementally builds a real-time, full-duplex voice agent in Rust.
@@ -70,11 +76,27 @@ The `DialogEngine` consumes an immutable `DialogSnapshot` and produces typed
 decisions. The `SessionActor` validates and admits those decisions before they
 can change effective runtime state.
 
+Request and delivery boundaries have independent lifetimes. Closing input
+must not prevent accepted work with remaining delivery value from completing,
+being dispatched, or settling while the delivery boundary remains available.
+Losing the delivery boundary stops work that has no remaining delivery value
+and preserves committed facts. Explicit shutdown owns the policy for all
+remaining work.
+
+Cancellation at an asynchronous boundary must preserve recoverable results or
+follow an explicit reclamation policy. A canceled wait must not silently lose
+output or leave an unresolvable settlement reservation.
+
 ### 4.3 Bounded concurrency
 
 Every queue is bounded. Every external operation has a timeout or cancellation
 path. Slow consumers must cause backpressure, dropping under an explicit policy,
 or a bounded session failure.
+
+Bound pending settlement records as well as queued and ready output. Exhaustion
+must produce an observable outcome, and terminal settlement must release the
+corresponding capacity. Limits and overload policy are defined by the owning
+capability and its configuration.
 
 ### 4.4 Identity before cancellation
 
@@ -104,11 +126,32 @@ transport adapter. Writing `output.wav` proves synthesis completion only and
 does not prove playback. Conversation history advances only after the applicable
 delivery sink reports an authoritative terminal disposition.
 
+Committed history follows logical round order, independent of the order in
+which delivery confirmations arrive.
+
 ### 4.6 Side effects are explicit
 
 Discarding a stale result does not undo a side effect that already happened.
 Every effectful tool call has an execution identity, an idempotency policy, an
 admission point before execution, and an outcome that can remain unknown.
+
+### 4.7 Explicit dependency boundaries
+
+Effectful providers and replaceable policies use explicit constructor
+injection. Examples include dialog engines, model gateways, ASR/TTS providers,
+retrievers, tool executors, persistence ports, clocks, and telemetry exporters.
+Fake, local, and remote implementations satisfy the same narrow contract and
+are selected in the application composition root.
+
+Domain identities, immutable messages, generation counters, and actor-owned
+session state remain concrete. They are correctness mechanisms rather than
+replaceable services and must not be hidden behind interfaces solely for the
+sake of dependency injection.
+
+Dependencies are stable for the lifetime of a session. Runtime routing,
+fallback, or canary behavior belongs inside an injected router implementation
+or an immutable per-session configuration snapshot, not in a mutable service
+locator.
 
 ## 5. System boundary
 
@@ -156,7 +199,8 @@ separate process reached over gRPC or WebSocket.
 ## 6. Target repository layout
 
 The project starts as one package. It should become a Cargo workspace only when
-the corresponding boundaries contain real code.
+the corresponding boundaries contain real code. The following layout sketches
+future responsibilities; it is not a list of directories to create in advance.
 
 ```text
 duplex-voice-runtime/
@@ -165,7 +209,12 @@ duplex-voice-runtime/
   docs/
     spec.md
   src/
-    main.rs
+    lib.rs
+    main.rs       # Development composition root; production server comes later
+  tests/          # Black-box contracts and cross-module flows
+  examples/       # Runnable demonstrations
+  benches/        # Added when stable performance targets exist
+  fuzz/           # Added for concrete untrusted-input boundaries
   crates/
     domain/       # IDs, events, states, invariants
     session/      # SessionActor and arbitration
@@ -295,10 +344,22 @@ Every provider result and output frame carries its correlation identity.
 16. Unknown playback outcome is not converted into a false success or failure.
 17. Session shutdown drains or discards work according to an explicit policy.
 18. No queue may grow without a configured bound.
+19. Closing input preserves completion, dispatch, and settlement of accepted
+    work with remaining delivery value while the delivery boundary is available.
+    Session termination follows explicit boundary ownership and shutdown policy.
+20. Losing a delivery boundary stops work with no remaining delivery value and
+    preserves committed facts.
+21. Pending settlement and ready output are bounded. Full capacity is
+    observable, terminal settlement releases capacity, and canceled waits
+    cannot leave unresolvable reservations.
+22. Committed history follows logical round order, regardless of confirmation
+    arrival order.
 
 ## 9. Provider interfaces
 
-Provider traits hide transport and runtime details.
+Provider traits hide transport and runtime details. These sketches describe
+capabilities and ownership, not current Rust API signatures. Introduce each
+interface only when its phase needs the capability.
 
 ```rust
 trait DialogEngine {
@@ -468,6 +529,14 @@ Acceptance:
   messages.
 - Generated assistant text is not added to delivered history until an explicit
   fake delivery sink confirms its terminal disposition.
+- Canceling a delivery wait preserves a recoverable result or reclaims its
+  reservation according to the declared contract.
+- Closing input preserves completion, dispatch, and settlement of accepted work
+  with remaining delivery value; losing the delivery boundary stops work without
+  delivery value and preserves committed history.
+- Pending settlement and ready output have declared limits; tests demonstrate
+  overload behavior and capacity recovery.
+- Reverse-order delivery confirmations preserve logical round order in history.
 - The dialog flow runs entirely with deterministic fakes.
 
 ### Phase 2: Minimal tool and retrieval loop
@@ -760,6 +829,13 @@ agent runtime.
 
 ## 14. Testing strategy
 
+### Repository placement
+
+The [testing guide](testing.md#placement) owns test placement, deterministic
+controls, and verification methods. This section identifies the architectural
+behaviors that need evidence; individual tests and results belong to the
+implementing change's checklist.
+
 ### Unit tests
 
 - Orthogonal state projection transitions.
@@ -853,13 +929,10 @@ These decisions are intentionally deferred until their implementation phase:
 Each decision requires a short spike, a recorded result, and tests at the chosen
 boundary before it becomes part of the stable architecture.
 
-## 17. Immediate next work
+## 17. Selecting an implementation increment
 
-The first implementation increment should:
-
-1. Convert the package into a small modular layout.
-2. Add typed identities, orthogonal state projections, and provider errors.
-3. Implement `SessionActor` with deterministic event replay.
-4. Add fake model, tool, and retrieval providers.
-5. Implement the text-only `DialogEngine` and delivered-history boundary.
-6. Add unit tests before introducing audio dependencies.
+Use the phased plan to select the smallest coherent capability whose
+prerequisites have acceptance evidence. Record its requirements, implementation
+tasks, and verification in an active change under `specs/`. Current progress
+belongs in the project README and change records rather than an immediate-task
+list in the architecture specification.
