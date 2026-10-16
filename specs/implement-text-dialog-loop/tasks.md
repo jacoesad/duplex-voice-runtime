@@ -57,13 +57,13 @@
 
 ## 6. 最终验收 `[REQ-003, REQ-004, REQ-006, REQ-007, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015]`
 
-- [ ] 通过 `cargo test --all-targets --all-features`：9 unit（6 delivery + 3 session）、15 integration。
-- [ ] 通过 `cargo test --doc --all-features`：1 doctest。
-- [ ] 通过 `cargo fmt --check`、`cargo clippy --all-targets --all-features -- -D warnings` 和 `git diff --check`。
-- [ ] 验证开发 binary 与 example，二者均输出 `Echo: hello`。
-- [ ] 对照源码、实际测试名称与验收结果复核每个 checkpoint，分开标明代码证据、内联单测、公共 API 集成和变异实验。
-- [ ] 完成 REQ-001 至 REQ-015 的需求、Design、任务与验收映射，测试数量作为结果记录而非行为要求。
-- [ ] 检查文档与实验记录不携带机密标识、本机绝对路径、临时实验文件或凭据。
+- [x] 通过 `cargo test --all-targets --all-features`：9 unit（6 delivery + 3 session）、15 integration。
+- [x] 通过 `cargo test --doc --all-features`：1 doctest。
+- [x] 通过 `cargo fmt --check`、`cargo clippy --all-targets --all-features -- -D warnings` 和 `git diff --check`。
+- [x] 验证开发 binary 与 example，二者均输出 `Echo: hello`。
+- [x] 对照源码、实际测试名称与验收结果复核每个 checkpoint，分开标明代码证据、内联单测、公共 API 集成和变异实验。
+- [x] 完成 REQ-001 至 REQ-015 的需求、Design、任务与验收映射，测试数量作为结果记录而非行为要求。
+- [x] 检查文档与实验记录不携带机密标识、本机绝对路径、临时实验文件或凭据。
 
 ## 任务依赖
 

@@ -1,7 +1,7 @@
 # 实现文本对话闭环 Change Spec
 
 - Change ID: `implement-text-dialog-loop`
-- Status: `in-progress`
+- Status: `completed`
 - Scope: Phase 0-1 minimal text-dialog vertical slice
 - Created: `2026-10-16`
 
@@ -159,9 +159,9 @@ Actor。结束顺序固定为：退出接收循环、`abort_all`、drain `JoinSe
 - 可运行示例：
   - `examples/text_dialog.rs`：与开发 binary 等价的最小公共 API 演示。
 - 测试与 CI：
-  - `tests/text_dialog_loop.rs`：目标为 15 项公共 API 集成测试及测试内可控 fake。
-  - `src/delivery.rs`：目标为 6 项内联 unit test，覆盖取消边界、错误恢复和接收状态清理。
-  - `src/session.rs`：目标为 3 项内联 unit test，覆盖 ready 失效、完整身份门控和关闭回复顺序；包含 1 项公共 API doctest。
+  - `tests/text_dialog_loop.rs`：15 项公共 API 集成测试及测试内可控 fake。
+  - `src/delivery.rs`：6 项内联 unit test，覆盖取消边界、错误恢复和接收状态清理。
+  - `src/session.rs`：3 项内联 unit test，覆盖 ready 失效、完整身份门控和关闭回复顺序；包含 1 项公共 API doctest。
   - `.github/workflows/ci.yml`：格式、Clippy、all-targets 测试和独立 doctest 步骤。
 - 状态与开发文档：
   - `README.md`：Phase 0-1 已实现范围、取消安全接收、开发入口和明确未实现能力。
@@ -507,3 +507,15 @@ Actor 中已派发但未确认的 pending delivery ledger 上限应为 32。Ledg
 - **THEN** 不再保留该 handle 的 receiver 或承诺恢复结果，Actor 按 REQ-012 关闭交付边界
 - **THEN** 未确认 ledger、ready 和 waiter 被清理，无交付价值的模型任务被取消，已提交历史不变
 - **THEN** 保留的 Session handle 提交新输入得到 `SessionError::DeliveryClosed`，两个外部通道都关闭后 Actor 收敛结束
+
+## Acceptance Summary
+
+- `cargo test --all-targets --all-features`：9 unit（6 delivery + 3 session）与 15 integration 通过。
+- `cargo test --doc --all-features`：1 doctest 通过。
+- `cargo fmt --check`、严格 Clippy 与 `git diff --check` 验收通过。
+- `cargo run` 和 `cargo run --example text_dialog` 均输出 `Echo: hello`。
+- Delivery 的 6 项回归在旧接收实现上为 2 通过、4 失败，保留 receiver 后为 6 通过。
+- 删除完整身份 guard 的隔离临时副本触发身份单测断言失败，退出码 101。
+- 把 shutdown 回复提前到 abort/drain 前的隔离临时副本触发关闭顺序单测断言失败，退出码 101。
+- 旧的未派发失效集成证据无法确定 Actor 已完成但尚未派发；最终由受控内联 unit test 直接证明 ready 槽被新输入清除。
+- 测试名称、行为断言与证据边界见 `checklist.md`。
