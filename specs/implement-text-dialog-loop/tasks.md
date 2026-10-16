@@ -11,26 +11,26 @@
 
 ## 2. Actor、任务监督与有界交付 `[REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-012, REQ-013]`
 
-- [ ] 实现单一状态所有者 `SessionActor`、`SessionHandle` 和 `SessionTask`；Actor/Delivery 请求队列容量分别为 32/8。
-- [ ] 实现模型任务上限 16、`JoinSet` 监督、替换 abort、结束时 drain 和任务摘要。
-- [ ] 在生成完成入口先检查完整五维身份，再修改当前任务或发布结果；取消不是唯一正确性机制。
-- [ ] 新输入清除未派发 ready 结果；已派发候选仍按原身份迟到结算，不恢复旧 generation。
-- [ ] 实现候选派发、成功发送后登记 pending、发送失败回填 ready、Actor 门控确认和历史提交。
-- [ ] 将 pending ledger 限制为 32；已满时拒绝新输入且不启动任务，首次有效确认释放容量。
-- [ ] 将 Actor 的 ready 结果实现为单个 Option；以状态类型和替换路径证明 ledger 之外最多一个 ready，不声称集成测试观察了该内部上限。
-- [ ] 将 Dialog 错误和当前任务 panic 映射到保留原身份的 typed Delivery 错误。
-- [ ] 分离 Session 与 Delivery 外部通道生命周期，只在两个通道均关闭或显式 shutdown 时结束 Actor。
-- [ ] 整个 Delivery handle 关闭时 abort 无交付价值的工作，清除当前请求、ready、waiter 和 pending，保留已提交历史；后续输入返回 `DeliveryClosed`。
-- [ ] 固定显式关闭顺序为 abort、释放并 drain、任务记账与摘要、最后回复；模型任务不保活外部通道。
+- [x] 实现单一状态所有者 `SessionActor`、`SessionHandle` 和 `SessionTask`；Actor/Delivery 请求队列容量分别为 32/8。
+- [x] 实现模型任务上限 16、`JoinSet` 监督、替换 abort、结束时 drain 和任务摘要。
+- [x] 在生成完成入口先检查完整五维身份，再修改当前任务或发布结果；取消不是唯一正确性机制。
+- [x] 新输入清除未派发 ready 结果；已派发候选仍按原身份迟到结算，不恢复旧 generation。
+- [x] 实现候选派发、成功发送后登记 pending、发送失败回填 ready、Actor 门控确认和历史提交。
+- [x] 将 pending ledger 限制为 32；已满时拒绝新输入且不启动任务，首次有效确认释放容量。
+- [x] 将 Actor 的 ready 结果实现为单个 Option；以状态类型和替换路径证明 ledger 之外最多一个 ready，不声称集成测试观察了该内部上限。
+- [x] 将 Dialog 错误和当前任务 panic 映射到保留原身份的 typed Delivery 错误。
+- [x] 分离 Session 与 Delivery 外部通道生命周期，只在两个通道均关闭或显式 shutdown 时结束 Actor。
+- [x] 整个 Delivery handle 关闭时 abort 无交付价值的工作，清除当前请求、ready、waiter 和 pending，保留已提交历史；后续输入返回 `DeliveryClosed`。
+- [x] 固定显式关闭顺序为 abort、释放并 drain、任务记账与摘要、最后回复；模型任务不保活外部通道。
 
 ## 3. 取消安全候选接收 `[REQ-005, REQ-006, REQ-012, REQ-013, REQ-015]`
 
-- [ ] 在 `DeliveryHandle` 保存单个 `Option<oneshot::Receiver<Result<DeliveryCandidate, DeliveryError>>>`，不改公共签名或引入接收 ACK。
-- [ ] 入队前取消不保存 receiver；成功入队后、下一个 await 前保存 receiver。
-- [ ] 入队后发送前及发送后未再次 poll 的取消均保留原请求，后续调用恢复而不重复入队。
-- [ ] 完成成功结果、typed 生成错误或 reply 关闭后清空 receiver；请求通道关闭时返回 `Closed`。
-- [ ] 保留已派发候选跨新输入恢复、确认前历史不变、幂等确认及容量释放的契约。
-- [ ] 区分取消一次等待与释放整个 handle；后者沿 Actor 的交付关闭路径清理未确认状态。
+- [x] 在 `DeliveryHandle` 保存单个 `Option<oneshot::Receiver<Result<DeliveryCandidate, DeliveryError>>>`，不改公共签名或引入接收 ACK。
+- [x] 入队前取消不保存 receiver；成功入队后、下一个 await 前保存 receiver。
+- [x] 入队后发送前及发送后未再次 poll 的取消均保留原请求，后续调用恢复而不重复入队。
+- [x] 完成成功结果、typed 生成错误或 reply 关闭后清空 receiver；请求通道关闭时返回 `Closed`。
+- [x] 保留已派发候选跨新输入恢复、确认前历史不变、幂等确认及容量释放的契约。
+- [x] 区分取消一次等待与释放整个 handle；后者沿 Actor 的交付关闭路径清理未确认状态。
 
 ## 4. 确定性回归与证据敏感性 `[REQ-001, REQ-002, REQ-004, REQ-005, REQ-006, REQ-007, REQ-009, REQ-012, REQ-013, REQ-014, REQ-015]`
 
@@ -47,12 +47,12 @@
 
 ## 5. 入口、API 文档与指南边界 `[REQ-002, REQ-008, REQ-009, REQ-010, REQ-011, REQ-015]`
 
-- [ ] 完成 `src/main.rs` 和 `examples/text_dialog.rs` 的确定性开发闭环。
-- [ ] 在 `SessionActor::spawn` 保留 1 项公共 API doctest，覆盖提交、取候选、确认、关闭和等待任务。
-- [ ] 在 `DeliveryHandle::next_candidate` 代码文档说明取消安全接收、跨新输入恢复与整个 handle 关闭的区别。
+- [x] 完成 `src/main.rs` 和 `examples/text_dialog.rs` 的确定性开发闭环。
+- [x] 在 `SessionActor::spawn` 保留 1 项公共 API doctest，覆盖提交、取候选、确认、关闭和等待任务。
+- [x] 在 `DeliveryHandle::next_candidate` 代码文档说明取消安全接收、跨新输入恢复与整个 handle 关闭的区别。
 - [ ] README 记录 Phase 0-1 当前能力、运行入口，以及 Provider、音频、工具、RAG、持久化、电话和生产部署的范围限制。
-- [ ] 核对 `docs/spec.md` 的稳定所有权、generation、交付与关闭契约。
-- [ ] 核对开发、测试和 Provider 指南只承担可复用原则，具体 API、内部设计、数值、测试名称/数量与结果归本 change 和代码示例所有。
+- [x] 核对 `docs/spec.md` 的稳定所有权、generation、交付与关闭契约。
+- [x] 核对开发、测试和 Provider 指南只承担可复用原则，具体 API、内部设计、数值、测试名称/数量与结果归本 change 和代码示例所有。
 - [ ] 在 CI 中显式执行格式、严格 Clippy、all-targets 测试及独立 doctest。
 
 ## 6. 最终验收 `[REQ-003, REQ-004, REQ-006, REQ-007, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015]`
