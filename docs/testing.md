@@ -35,6 +35,41 @@ Keep these scopes distinct. A benchmark does not prove correctness, a fuzz
 target does not replace contract cases, and an example does not replace an
 integration test.
 
+## Checklist Acceptance
+
+Build the acceptance mapping from the active change rather than copying its
+specification into this guide:
+
+1. For each requirement scenario in `specs/<change-id>/spec.md`, identify
+   the observable behavior and the boundary that owns it.
+2. Name the focused test or check that observes that behavior and record its
+   result as evidence. Evidence must point to code, documentation, a test, or a
+   command; planned replay, benchmark, or fuzz infrastructure is not evidence.
+3. Link that evidence to a specific checkpoint in
+   `specs/<change-id>/checklist.md`. A checkpoint may cover multiple
+   scenarios only when every scenario and result remains explicit.
+
+For Actor behavior changes, apply the relevant rows below. Mark a row not
+applicable only when the changed contract cannot affect that behavior.
+
+| Behavior | Required evidence |
+| --- | --- |
+| Identity | Identities are issued and preserved across affected boundaries; each dimension is checked independently for success and error results, with a matching-result control. |
+| Generation | Current work is accepted, while superseded generations cannot regain eligibility. |
+| Delivery | Authoritative settlement commits delivery idempotently, and out-of-order confirmations preserve domain history order. |
+| Cancellation | Cancellation before enqueue, after queued acceptance, and after reply preserves the contracted recovery and settlement behavior without being the sole correctness mechanism. |
+| Closure | Shutdown, independently closed handles, and channel closure obey the lifecycle contract, including cleanup required before a shutdown response. |
+| Errors | Provider failures, task panics, and rejected operations reach the owning boundary in normalized form. |
+| Backpressure | Exercise full capacity, the documented wait, reject, or shed policy, and capacity release without hidden unbounded work. |
+| Late or duplicate events | Late results cannot create stale effects, and duplicate events preserve required idempotency. |
+
+If a checkpoint fails, append a repair task to
+`specs/<change-id>/tasks.md`, have a subagent implement the repair, and
+rerun the focused evidence before checking the checkpoint again. A change is
+not complete until every checkpoint has recorded evidence and the full command
+set below passes. See the [development guide](development.md#definition-of-done)
+for the broader completion criteria.
+
 ## Deterministic Async and Actor Tests
 
 - Prefer `#[tokio::test(flavor = "current_thread")]` unless scheduler behavior
@@ -128,7 +163,7 @@ the source workspace, leaving the source workspace unchanged and keeping copied
 files separate. Confirm that focused assertions detect the invariant they claim
 to protect: bypassing identity validation, allowing duplicate settlement, or
 acknowledging shutdown before required cleanup must make the corresponding check
-fail. Record the result in the verification evidence.
+fail. Record the result in the active change's evidence.
 
 ## Fake Provider Controls
 
@@ -183,4 +218,4 @@ cargo clippy --all-targets --all-features -- -D warnings
 The same pre-merge command set is maintained in the
 [development guide](development.md#commands). Add benchmark or fuzz commands
 when a decision-relevant target is introduced, and record target-specific
-commands and results in verification records.
+commands and results in the active change.

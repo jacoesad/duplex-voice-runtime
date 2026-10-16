@@ -32,7 +32,14 @@ and repository sketches describe design intent rather than current APIs.
 Guides explain how to implement or verify the specification's contracts without
 redefining them or repeating current implementation details.
 
-Current capabilities and runnable entry points belong in the [project README](../README.md). Public API usage belongs in code documentation and runnable examples.
+Keep the requirements, implementation tasks and status, and acceptance evidence
+for one change in `specs/<change-id>/`. Those change documents explain
+why and how the project is changing; they do not replace the long-term
+documents that describe the resulting project. Current capabilities and runnable
+entry points belong in the [project README](../README.md). Public API usage
+belongs in code documentation and runnable examples. Follow the
+[specification-driven change workflow](development.md#specification-driven-change-workflow)
+when creating, approving, implementing, or completing a change.
 
 Keep repository entry points brief. The root README introduces the project,
 CONTRIBUTING describes contributor expectations, and this index routes readers

@@ -16,6 +16,15 @@ Thank you for contributing to Duplex Voice Runtime.
 - Read [SECURITY](SECURITY.md) before working in a security-sensitive area or
   reporting a vulnerability.
 
+## Change Approval
+
+Before coding a non-trivial feature, fix, or architectural change, search
+`specs/` for an unfinished change with the same goal. Establish a new
+change when none exists, or reuse the matching change, and obtain explicit
+approval before implementation. Follow the
+[specification-driven change workflow](docs/development.md#specification-driven-change-workflow)
+for the owning process and required change documents.
+
 ## Submission Expectations
 
 Keep each contribution focused and include tests for new behavior and
