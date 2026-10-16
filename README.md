@@ -12,9 +12,21 @@ staged delivery plan.
 
 ## Status
 
-This project is in its initial scaffolding phase. It does not provide a usable
-voice agent yet. Dependencies and module boundaries are introduced only when
-their implementation phase starts.
+The Phase 0-1 minimal text-dialog slice is implemented. It provides typed
+identities, a bounded single-owner session actor, a deterministic dialog fake,
+and delivery-confirmed in-memory history. It does not yet provide speech,
+streaming media, tools, retrieval, persistence, or telephony.
+
+Session and delivery handles have independent lifetimes; pending delivery
+settlement is bounded to 32 entries, and confirmed history is ordered by main
+round rather than confirmation arrival.
+
+Canceling a candidate wait preserves its result for the next call. Detailed
+design and acceptance evidence are recorded in the
+[text-dialog change](specs/implement-text-dialog-loop/spec.md).
+
+The default binary is a development bootstrap that wires the runtime to
+deterministic fake input and providers. It is not yet a production server.
 
 ## Design goals
 
@@ -63,6 +75,20 @@ See the [development guide](docs/development.md) for the implementation loop,
 composition rules, workflow, and commands. Test placement and deterministic
 actor techniques are documented in the [testing guide](docs/testing.md).
 Contribution policy is in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Run the current text-dialog slice locally:
+
+```bash
+cargo run
+cargo run --example text_dialog
+```
+
+Both entry points submit a fixed text input, confirm delivery, print
+`Echo: hello`, and shut down. Run its public contract tests with:
+
+```bash
+cargo test --test text_dialog_loop
+```
 
 ## Security
 

@@ -50,7 +50,7 @@
 - [x] 完成 `src/main.rs` 和 `examples/text_dialog.rs` 的确定性开发闭环。
 - [x] 在 `SessionActor::spawn` 保留 1 项公共 API doctest，覆盖提交、取候选、确认、关闭和等待任务。
 - [x] 在 `DeliveryHandle::next_candidate` 代码文档说明取消安全接收、跨新输入恢复与整个 handle 关闭的区别。
-- [ ] README 记录 Phase 0-1 当前能力、运行入口，以及 Provider、音频、工具、RAG、持久化、电话和生产部署的范围限制。
+- [x] README 记录 Phase 0-1 当前能力、运行入口，以及 Provider、音频、工具、RAG、持久化、电话和生产部署的范围限制。
 - [x] 核对 `docs/spec.md` 的稳定所有权、generation、交付与关闭契约。
 - [x] 核对开发、测试和 Provider 指南只承担可复用原则，具体 API、内部设计、数值、测试名称/数量与结果归本 change 和代码示例所有。
 - [x] 在 CI 中显式执行格式、严格 Clippy、all-targets 测试及独立 doctest。
