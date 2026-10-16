@@ -2,12 +2,12 @@
 
 ## 1. 核心领域与 Dialog/History `[REQ-001, REQ-002, REQ-005, REQ-014]`
 
-- [ ] 定义 `SessionId`、`MainRound`、`RequestId`、`InputRevision`、`Generation`、`DialogIdentity` 和 `DeliveryIdentity`。
-- [ ] 定义不可变 `DialogRequest`、`DialogSnapshot`、`DialogOutput`、`DialogError` 和可注入 `DialogEngine`。
-- [ ] 实现无需网络或外部 Provider 的 `DeterministicDialogEngine`。
-- [ ] 实现 `DeliveredExchange`、`HistorySnapshot` 和 Actor 内部幂等历史账本，每个 round 最多提交一次。
-- [ ] 按 `MainRound` 插入有序历史，使乱序确认和迟到结算后的实时快照与最终摘要始终升序。
-- [ ] 在 `src/lib.rs` 暴露当前文本切片所需的公共类型。
+- [x] 定义 `SessionId`、`MainRound`、`RequestId`、`InputRevision`、`Generation`、`DialogIdentity` 和 `DeliveryIdentity`。
+- [x] 定义不可变 `DialogRequest`、`DialogSnapshot`、`DialogOutput`、`DialogError` 和可注入 `DialogEngine`。
+- [x] 实现无需网络或外部 Provider 的 `DeterministicDialogEngine`。
+- [x] 实现 `DeliveredExchange`、`HistorySnapshot` 和 Actor 内部幂等历史账本，每个 round 最多提交一次。
+- [x] 按 `MainRound` 插入有序历史，使乱序确认和迟到结算后的实时快照与最终摘要始终升序。
+- [x] 在 `src/lib.rs` 暴露当前文本切片所需的公共类型。
 
 ## 2. Actor、任务监督与有界交付 `[REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-012, REQ-013]`
 

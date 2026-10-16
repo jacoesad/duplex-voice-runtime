@@ -1,7 +1,7 @@
 # 实现文本对话闭环 Change Spec
 
 - Change ID: `implement-text-dialog-loop`
-- Status: `proposed`
+- Status: `in-progress`
 - Scope: Phase 0-1 minimal text-dialog vertical slice
 - Created: `2026-10-16`
 
