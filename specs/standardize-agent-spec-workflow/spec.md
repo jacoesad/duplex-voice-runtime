@@ -1,7 +1,7 @@
 # 规范化 Agent 变更流程 Spec
 
 - Change ID: `standardize-agent-spec-workflow`
-- Status: `in-progress`
+- Status: `completed`
 - Scope: Agent change workflow governance
 - Created: `2026-10-16`
 
